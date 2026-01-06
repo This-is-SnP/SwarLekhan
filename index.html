@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwarLekhan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Noto+Serif+Devanagari:wght@400;700&family=Inter:wght@400;500;600;700&display=swap');
+      
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #030712; /* gray-950 */
+        color: #f3f4f6; /* gray-100 */
+      }
+
+      .font-tiro {
+        font-family: 'Tiro Devanagari Hindi', serif;
+      }
+
+      .swara-editor {
+        font-family: 'Noto Serif Devanagari', 'Inter', serif;
+        line-height: 2.8;
+        min-height: 800px;
+        outline: none;
+        tab-size: 4;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        color: #e5e7eb;
+      }
+
+      /* Hindustani Notation Styles */
+      .komal { border-bottom: 2px solid currentColor; display: inline-block; line-height: 1; padding-bottom: 1px; }
+      .tivra { position: relative; display: inline-block; }
+      .tivra::after { content: ''; position: absolute; top: -0.5em; right: 0; width: 2px; height: 0.7em; background: currentColor; }
+      
+      .mandra { position: relative; display: inline-block; }
+      .mandra::after { content: '.'; position: absolute; bottom: -0.8em; left: 50%; transform: translateX(-50%); font-weight: bold; }
+      
+      .taar { position: relative; display: inline-block; }
+      .taar::before { content: '.'; position: absolute; top: -0.6em; left: 50%; transform: translateX(-50%); font-weight: bold; }
+
+      .kan { font-size: 0.65em; vertical-align: super; line-height: 1; display: inline-block; margin-right: 2px; }
+      
+      .meend { border-top: 1px solid currentColor; border-radius: 50% 50% 0 0; display: inline-block; padding: 0 4px; margin-top: 6px; line-height: 1.4; }
+      .chand { border-bottom: 1px solid currentColor; border-radius: 0 0 50% 50%; display: inline-block; padding: 0 4px; line-height: 1.4; }
+
+      /* Decorative elements */
+      .editor-canvas-container {
+        position: relative;
+        border: 1px solid #374151; /* gray-700 */
+      }
+
+      .paisley-corner {
+        position: absolute;
+        width: 32px;
+        height: 32px;
+        opacity: 0.15;
+        fill: #f97316;
+        pointer-events: none;
+      }
+      .paisley-tl { top: 8px; left: 8px; }
+      .paisley-tr { top: 8px; right: 8px; transform: scaleX(-1); }
+
+      /* PDF Specific overrides */
+      .pdf-exporting .no-print { display: none !important; }
+      .pdf-exporting .editor-container { 
+        padding: 0 !important; 
+        margin: 0 !important; 
+        box-shadow: none !important; 
+        background: white !important; 
+        color: black !important;
+        transform: scale(1) !important;
+      }
+      .pdf-exporting .swara-editor, 
+      .pdf-exporting input { 
+        color: black !important; 
+      }
+      .pdf-exporting .metadata-section {
+        border-color: #eee !important;
+      }
+      
+      /* Placeholder for contenteditable */
+      [contenteditable]:empty:before {
+        content: attr(placeholder);
+        color: #4b5563; /* gray-600 */
+        cursor: text;
+      }
+
+      /* Transitions */
+      .zoom-container { transform-origin: top center; transition: transform 0.2s ease-in-out; }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "lucide-react": "https://esm.sh/lucide-react@^0.562.0",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div id="root"></div>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
