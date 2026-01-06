@@ -1,112 +1,142 @@
-
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SwarLekhan</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SwarLipi Studio</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
-      @import url('https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Noto+Serif+Devanagari:wght@400;700&family=Inter:wght@400;500;600;700&display=swap');
-      
       body {
         font-family: 'Inter', sans-serif;
-        background-color: #030712; /* gray-950 */
-        color: #f3f4f6; /* gray-100 */
+        background-color: #09090b; /* Zinc 950 */
+        color: #f4f4f5; /* Zinc 100 */
       }
-
-      .font-tiro {
+      
+      .notation-canvas {
         font-family: 'Tiro Devanagari Hindi', serif;
-      }
-
-      .swara-editor {
-        font-family: 'Noto Serif Devanagari', 'Inter', serif;
-        line-height: 2.8;
+        line-height: 3; /* Increased line-height for symbols */
         min-height: 800px;
         outline: none;
-        tab-size: 4;
-        white-space: pre-wrap;
-        word-wrap: break-word;
-        color: #e5e7eb;
+      }
+
+      /* Base Style for Musical Marks */
+      .komal, .tivra, .mandra, .taar, .chand, .kan, .meend {
+        display: inline-block;
+        white-space: nowrap;
+        position: relative;
+        vertical-align: baseline;
+      }
+
+      /* Kan (Grace Note) - The Nuclear Fix */
+      .kan {
+        font-size: 0.55em !important;
+        line-height: 1 !important;
+        display: inline-block;
+        transform: translateY(-1.2em);
+        margin-right: 2px;
+        margin-left: 1px;
+      }
+
+      /* When Kan is also Komal, pin the underline using a pseudo-element */
+      .kan.komal {
+        border-bottom: none !important;
+      }
+      
+      .kan.komal::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -1px; /* Hug the letter */
+        width: 100%;
+        height: 1.5px;
+        background: currentColor;
+      }
+
+      /* Meend (The Umbrella) - Flattened and positioned closer */
+      .meend {
+        border-top: 1.8px solid currentColor;
+        border-top-left-radius: 50% 20%;
+        border-top-right-radius: 50% 20%;
+        top: 8px; /* Closer to shirorekha */
+        padding-top: 0px;
+        margin: 0 4px;
+        padding-left: 4px;
+        padding-right: 4px;
       }
 
       /* Hindustani Notation Styles */
-      .komal { border-bottom: 2px solid currentColor; display: inline-block; line-height: 1; padding-bottom: 1px; }
-      .tivra { position: relative; display: inline-block; }
-      .tivra::after { content: ''; position: absolute; top: -0.5em; right: 0; width: 2px; height: 0.7em; background: currentColor; }
-      
-      .mandra { position: relative; display: inline-block; }
-      .mandra::after { content: '.'; position: absolute; bottom: -0.8em; left: 50%; transform: translateX(-50%); font-weight: bold; }
-      
-      .taar { position: relative; display: inline-block; }
-      .taar::before { content: '.'; position: absolute; top: -0.6em; left: 50%; transform: translateX(-50%); font-weight: bold; }
-
-      .kan { font-size: 0.65em; vertical-align: super; line-height: 1; display: inline-block; margin-right: 2px; }
-      
-      .meend { border-top: 1px solid currentColor; border-radius: 50% 50% 0 0; display: inline-block; padding: 0 4px; margin-top: 6px; line-height: 1.4; }
-      .chand { border-bottom: 1px solid currentColor; border-radius: 0 0 50% 50%; display: inline-block; padding: 0 4px; line-height: 1.4; }
-
-      /* Decorative elements */
-      .editor-canvas-container {
-        position: relative;
-        border: 1px solid #374151; /* gray-700 */
+      .komal {
+        border-bottom: 2px solid currentColor;
+        padding-bottom: 1px;
       }
 
-      .paisley-corner {
+      .tivra::before {
+        content: '';
         position: absolute;
-        width: 32px;
-        height: 32px;
-        opacity: 0.15;
-        fill: #f97316;
+        top: -0.35em;
+        right: 0;
+        width: 1.5px;
+        height: 7px;
+        background-color: currentColor;
+      }
+
+      .taar::before {
+        content: '•';
+        position: absolute;
+        top: -1px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 0.5em;
+        line-height: 1;
         pointer-events: none;
       }
-      .paisley-tl { top: 8px; left: 8px; }
-      .paisley-tr { top: 8px; right: 8px; transform: scaleX(-1); }
 
-      /* PDF Specific overrides */
-      .pdf-exporting .no-print { display: none !important; }
-      .pdf-exporting .editor-container { 
-        padding: 0 !important; 
-        margin: 0 !important; 
-        box-shadow: none !important; 
-        background: white !important; 
-        color: black !important;
-        transform: scale(1) !important;
-      }
-      .pdf-exporting .swara-editor, 
-      .pdf-exporting input { 
-        color: black !important; 
-      }
-      .pdf-exporting .metadata-section {
-        border-color: #eee !important;
-      }
-      
-      /* Placeholder for contenteditable */
-      [contenteditable]:empty:before {
-        content: attr(placeholder);
-        color: #4b5563; /* gray-600 */
-        cursor: text;
+      .mandra::after {
+        content: '•';
+        position: absolute;
+        bottom: -1px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 0.5em;
+        line-height: 1;
+        pointer-events: none;
       }
 
-      /* Transitions */
-      .zoom-container { transform-origin: top center; transition: transform 0.2s ease-in-out; }
+      .chand {
+        border-bottom: 2px solid currentColor;
+        border-bottom-left-radius: 25px;
+        border-bottom-right-radius: 25px;
+        padding-left: 8px;
+        padding-right: 8px;
+        padding-bottom: 12px;
+        margin: 0 4px;
+      }
+
+      @media print {
+        body { background: white; color: black; }
+        .no-print { display: none; }
+        .notation-canvas { border: none !important; box-shadow: none !important; color: black !important; }
+        .metadata-header input { border: none !important; background: transparent !important; }
+      }
     </style>
-<script type="importmap">
+  <script type="importmap">
 {
   "imports": {
-    "lucide-react": "https://esm.sh/lucide-react@^0.562.0",
     "react/": "https://esm.sh/react@^19.2.3/",
     "react": "https://esm.sh/react@^19.2.3",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.3/"
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "lucide-react": "https://esm.sh/lucide-react@^0.562.0"
   }
 }
 </script>
 <link rel="stylesheet" href="/index.css">
 </head>
-<body>
+  <body>
     <div id="root"></div>
-<script type="module" src="/index.tsx"></script>
+  <script type="module" src="/index.tsx"></script>
 </body>
 </html>

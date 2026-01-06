@@ -1,127 +1,187 @@
 
 import React from 'react';
 import { 
-  Save, 
-  FolderOpen, 
-  FileDown, 
-  Bold, 
-  Italic, 
-  Underline, 
-  Layout,
-  Highlighter,
-  Palette,
-  ArrowDown,
-  ArrowUp,
-  CircleDot,
-  Zap,
-  MoveHorizontal,
-  BoxSelect
+  ArrowDown, ArrowUp, Eraser, FileDown, Info, Music, Bold, Italic, 
+  Underline, Palette, Waves, Wand2, CornerLeftUp, MoveUpRight, Notebook, 
+  Layout, FilePlus, FolderOpen, Save, ZoomIn, ZoomOut, Search
 } from 'lucide-react';
-import { Orientation, SwaraModifier } from '../types';
+import { SPECIAL_CHARS } from '../constants';
 
 interface ToolbarProps {
-  onSave: () => void;
-  onLoad: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onApplyStyle: (style: string) => void;
+  onInsertChar: (char: string) => void;
+  onClear: () => void;
   onExport: () => void;
-  orientation: Orientation;
-  onOpenOrientationModal: () => void;
+  onOpenHelp: () => void;
+  onToggleBatch: () => void;
+  onToggleNotes: () => void;
+  onOpenOrientation: () => void;
+  onNew: () => void;
+  onSave: () => void;
+  onOpen: () => void;
+  onOpenInfo: () => void;
   zoom: number;
-  setZoom: (z: number) => void;
-  isLocked: boolean;
-  applyModifier: (mod: SwaraModifier) => void;
-  applyFormatting: (cmd: string, val?: string) => void;
-  insertSymbol: (symbol: string) => void;
-  onBatchFormat: () => void;
+  onZoomChange: (val: number) => void;
 }
 
-const ToolbarGroup: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div className="flex flex-col items-center border-r border-white/5 px-4 py-1 last:border-r-0">
-    <div className="flex gap-1.5 mb-1.5">{children}</div>
-    <span className="text-[9px] uppercase font-black text-gray-500 tracking-widest">{title}</span>
-  </div>
-);
-
-const ToolbarButton: React.FC<{ onClick?: () => void; title: string; children: React.ReactNode; className?: string }> = ({ onClick, title, children, className }) => (
-  <button 
-    onClick={onClick} 
-    title={title}
-    className={`p-2 hover:bg-orange-500/10 rounded-lg transition-all flex flex-col items-center justify-center text-gray-300 hover:text-orange-400 active:scale-90 ${className}`}
-  >
-    {children}
-  </button>
-);
-
 const Toolbar: React.FC<ToolbarProps> = ({ 
-  onSave, onLoad, onExport, orientation, onOpenOrientationModal, zoom, setZoom, isLocked, applyModifier, applyFormatting, insertSymbol, onBatchFormat 
+  onApplyStyle, onInsertChar, onClear, onExport, onOpenHelp, onToggleBatch, 
+  onToggleNotes, onOpenOrientation, onNew, onSave, onOpen, onOpenInfo, 
+  zoom, onZoomChange 
 }) => {
+  const applyStandardStyle = (cmd: string, val?: string) => {
+    document.execCommand(cmd, false, val);
+  };
+
+  const colors = [
+    { name: 'Default', value: '#f4f4f5' },
+    { name: 'Red', value: '#ef4444' },
+    { name: 'Green', value: '#22c55e' },
+    { name: 'Blue', value: '#3b82f6' },
+    { name: 'Gold', value: '#eab308' },
+  ];
+
+  const Divider = () => <div className="w-px h-8 bg-zinc-800 mx-1 self-center opacity-50" />;
+
   return (
-    <div className="flex flex-wrap items-center justify-center bg-gray-900 text-gray-300 p-2 overflow-x-auto">
-      <ToolbarGroup title="Project">
-        <ToolbarButton onClick={onSave} title="Save File"><Save size={18} /></ToolbarButton>
-        <label className="p-2 hover:bg-orange-500/10 rounded-lg cursor-pointer text-gray-300 hover:text-orange-400 transition-all active:scale-90" title="Open Project">
-          <FolderOpen size={18} />
-          <input type="file" className="hidden" accept=".swarlipi" onChange={onLoad} />
-        </label>
-        <ToolbarButton onClick={onExport} title="Export PDF"><FileDown size={18} /></ToolbarButton>
-      </ToolbarGroup>
-
-      <ToolbarGroup title="Layout">
-        <ToolbarButton 
-          onClick={onOpenOrientationModal} 
-          title="Change Page Orientation"
-        >
-          <Layout size={18} className={orientation === 'landscape' ? 'rotate-90 text-orange-500' : ''} />
-        </ToolbarButton>
-        <div className="flex items-center gap-2 mx-2">
-          <input 
-            type="range" 
-            min="50" 
-            max="150" 
-            value={zoom} 
-            onChange={(e) => setZoom(parseInt(e.target.value))} 
-            className="w-16 h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500"
-          />
-          <span className="text-[10px] font-mono w-8 text-orange-500">{zoom}%</span>
+    <div className="sticky top-[72px] z-[70] mx-auto max-w-fit px-4 mb-6 no-print">
+      <div className="bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl p-1.5 flex flex-wrap items-center gap-1.5">
+        
+        {/* Group A: File */}
+        <div className="flex items-center gap-1 px-1">
+          <ToolbarButton onClick={onNew} icon={<FilePlus size={18} />} label="New" variant="ghost" />
+          <ToolbarButton onClick={onOpen} icon={<FolderOpen size={18} />} label="Open" variant="ghost" />
+          <ToolbarButton onClick={onSave} icon={<Save size={18} />} label="Save" variant="ghost" />
+          <ToolbarButton onClick={onExport} icon={<FileDown size={18} className="text-blue-400" />} label="Export PDF" variant="ghost" />
+          <ToolbarButton onClick={onOpenInfo} icon={<Info size={18} className="text-zinc-500" />} label="App Info" variant="ghost" />
         </div>
-      </ToolbarGroup>
 
-      <ToolbarGroup title="Style">
-        <ToolbarButton onClick={() => applyFormatting('bold')} title="Bold"><Bold size={18} /></ToolbarButton>
-        <ToolbarButton onClick={() => applyFormatting('italic')} title="Italic"><Italic size={18} /></ToolbarButton>
-        <ToolbarButton onClick={() => applyFormatting('underline')} title="Underline"><Underline size={18} /></ToolbarButton>
-        <ToolbarButton onClick={() => {
-          const color = prompt("Color hex (e.g. #f97316):", "#ffffff");
-          if (color) applyFormatting('foreColor', color);
-        }} title="Color"><Palette size={18} /></ToolbarButton>
-      </ToolbarGroup>
+        <Divider />
 
-      <ToolbarGroup title="Modifiers">
-        <ToolbarButton onClick={() => applyModifier(SwaraModifier.KOMAL)} title="Komal (Lower)"><ArrowDown size={18} /></ToolbarButton>
-        <ToolbarButton onClick={() => applyModifier(SwaraModifier.TIVRA)} title="Tivra (Higher)"><ArrowUp size={18} /></ToolbarButton>
-        <ToolbarButton onClick={() => applyModifier(SwaraModifier.MANDRA)} title="Mandra (Low Octave)"><CircleDot size={18} className="rotate-180" /></ToolbarButton>
-        <ToolbarButton onClick={() => applyModifier(SwaraModifier.TAAR)} title="Taar (High Octave)"><CircleDot size={18} /></ToolbarButton>
-      </ToolbarGroup>
+        {/* Group B: Page & Zoom */}
+        <div className="flex items-center gap-2 px-2">
+          <ToolbarButton onClick={onOpenOrientation} icon={<Layout size={18} className="text-indigo-400" />} label="Layout" variant="ghost" />
+          <div className="flex items-center gap-2 bg-zinc-900/50 rounded-lg px-2 py-1">
+            <ZoomOut size={14} className="text-zinc-500" />
+            <input 
+              type="range" 
+              min="50" max="150" step="5" 
+              value={zoom} 
+              onChange={(e) => onZoomChange(parseInt(e.target.value))}
+              className="w-20 h-1 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+            />
+            <ZoomIn size={14} className="text-zinc-500" />
+            <span className="text-[10px] font-mono text-zinc-500 min-w-[30px]">{zoom}%</span>
+          </div>
+        </div>
 
-      <ToolbarGroup title="Music Tools">
-        <ToolbarButton 
-          onClick={() => applyModifier(SwaraModifier.KAN)} 
-          title="Important: Apply other styles (Komal/Tivra) before converting to a Kan note."
-        >
-          <Zap size={18} className="text-orange-400" />
-        </ToolbarButton>
-        <ToolbarButton onClick={() => applyModifier(SwaraModifier.MEEND)} title="Meend (Slide)"><MoveHorizontal size={18} className="text-orange-400" /></ToolbarButton>
-        <ToolbarButton onClick={() => applyModifier(SwaraModifier.CHAND)} title="Chand (Group)"><BoxSelect size={18} className="text-orange-400" /></ToolbarButton>
-        <ToolbarButton onClick={onBatchFormat} title="Batch Style"><Highlighter size={18} /></ToolbarButton>
-      </ToolbarGroup>
+        <Divider />
 
-      <ToolbarGroup title="Symbols">
-        <button onClick={() => insertSymbol('|')} className="px-3 py-1 hover:bg-orange-500/10 rounded font-black text-white hover:text-orange-400 transition-colors" title="Vibhag">|</button>
-        <button onClick={() => insertSymbol('S')} className="px-3 py-1 hover:bg-orange-500/10 rounded font-serif italic text-orange-200" title="Avagraha">S</button>
-        <button onClick={() => insertSymbol('X')} className="px-3 py-1 hover:bg-orange-500/10 rounded font-black text-red-500" title="Sam">X</button>
-        <button onClick={() => insertSymbol('0')} className="px-3 py-1 hover:bg-orange-500/10 rounded font-black text-blue-400" title="Khali">0</button>
-      </ToolbarGroup>
+        {/* Group C: Text Formatting */}
+        <div className="flex items-center gap-1 px-1">
+          <ToolbarButton onClick={() => applyStandardStyle('bold')} icon={<Bold size={16} />} label="Bold" variant="ghost" />
+          <ToolbarButton onClick={() => applyStandardStyle('italic')} icon={<Italic size={16} />} label="Italic" variant="ghost" />
+          <ToolbarButton onClick={() => applyStandardStyle('underline')} icon={<Underline size={16} />} label="Underline" variant="ghost" />
+          <div className="relative group/color flex items-center px-2 py-2 hover:bg-zinc-800 rounded-lg cursor-pointer transition-colors">
+            <Palette size={16} className="text-zinc-400" />
+            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 p-2 bg-zinc-950 border border-zinc-800 rounded-xl shadow-2xl opacity-0 invisible group-hover/color:opacity-100 group-hover/color:visible transition-all flex gap-2 z-50">
+              {colors.map(c => (
+                <button 
+                  key={c.value}
+                  className="w-6 h-6 rounded-full border border-zinc-700 transition-transform hover:scale-125"
+                  style={{ backgroundColor: c.value }}
+                  onClick={() => applyStandardStyle('foreColor', c.value)}
+                  title={c.name}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <Divider />
+
+        {/* Group D: Swara Marks */}
+        <div className="flex items-center gap-1 px-1">
+          <ToolbarButton onClick={() => onApplyStyle('komal')} icon={<ArrowDown size={18} className="text-red-400" />} label="Komal" shortcut="Ctrl+↓" />
+          <ToolbarButton onClick={() => onApplyStyle('tivra')} icon={<ArrowUp size={18} className="text-green-400" />} label="Tivra" shortcut="Ctrl+↑" />
+          <ToolbarButton onClick={() => onApplyStyle('mandra')} icon={<div className="h-4 w-4 rounded-full border-2 border-zinc-600 border-b-zinc-100" />} label="Mandra" shortcut="Ctrl+." />
+          <ToolbarButton onClick={() => onApplyStyle('taar')} icon={<div className="h-4 w-4 rounded-full border-2 border-zinc-600 border-t-zinc-100" />} label="Taar" shortcut="Ctrl+'" />
+        </div>
+
+        <Divider />
+
+        {/* Group E: Special Effects */}
+        <div className="flex items-center gap-1 px-1">
+          <ToolbarButton 
+            onClick={() => onApplyStyle('kan')} 
+            icon={<CornerLeftUp size={18} className="text-yellow-400" />} 
+            label="Kan" 
+            shortcut="Ctrl+K" 
+            title="Important: Apply other styles (Komal/Tivra) before converting to a Kan note."
+          />
+          <ToolbarButton onClick={() => onApplyStyle('meend')} icon={<MoveUpRight size={18} className="text-orange-400" />} label="Meend" shortcut="Ctrl+M" />
+          <ToolbarButton onClick={() => onApplyStyle('chand')} icon={<Waves size={18} className="text-blue-400" />} label="Chand" shortcut="Ctrl+G" />
+        </div>
+
+        <Divider />
+
+        {/* Group F: Symbols */}
+        <div className="flex items-center gap-1 px-1">
+          {SPECIAL_CHARS.map(sc => (
+            <button
+              key={sc.char}
+              onClick={() => onInsertChar(sc.char)}
+              className="w-9 h-9 flex items-center justify-center font-bold text-base hover:bg-zinc-800 rounded-lg transition-colors text-zinc-300"
+              title={sc.label}
+            >
+              {sc.char}
+            </button>
+          ))}
+        </div>
+
+        <Divider />
+
+        {/* Group G: Utils */}
+        <div className="flex items-center gap-1 px-1">
+          <ToolbarButton onClick={onToggleNotes} icon={<Notebook size={17} className="text-zinc-400" />} label="Notes" variant="ghost" />
+          <ToolbarButton onClick={onToggleBatch} icon={<Wand2 size={17} className="text-purple-400" />} label="Batch" variant="ghost" />
+          <ToolbarButton onClick={onClear} icon={<Eraser size={17} className="text-zinc-400" />} label="Reset" variant="ghost" />
+          <ToolbarButton onClick={onOpenHelp} icon={<Search size={17} className="text-zinc-400" />} label="Help" variant="ghost" />
+        </div>
+
+      </div>
     </div>
   );
 };
+
+interface ToolbarButtonProps {
+  onClick: () => void;
+  icon: React.ReactNode;
+  label: string;
+  shortcut?: string;
+  variant?: 'ghost' | 'default';
+  title?: string;
+}
+
+const ToolbarButton: React.FC<ToolbarButtonProps> = ({ onClick, icon, label, shortcut, variant = 'default', title }) => (
+  <button
+    onClick={onClick}
+    title={title}
+    className={`group relative flex items-center justify-center w-10 h-10 rounded-lg transition-all ${
+      variant === 'ghost' ? 'hover:bg-zinc-800' : 'bg-zinc-900 hover:bg-zinc-800 border border-zinc-800'
+    }`}
+  >
+    {icon}
+    <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 px-2 py-1 bg-black border border-zinc-800 rounded text-[10px] whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-[60] shadow-xl">
+      <div className="flex flex-col items-center">
+        <div className="flex items-center gap-2">
+          <span className="font-bold text-white">{label}</span>
+          {shortcut && <span className="text-zinc-500 font-mono">{shortcut}</span>}
+        </div>
+        {title && <span className="text-[9px] text-zinc-400 mt-1 max-w-[150px] whitespace-normal text-center leading-tight">{title}</span>}
+      </div>
+    </div>
+  </button>
+);
 
 export default Toolbar;

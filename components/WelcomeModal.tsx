@@ -1,7 +1,5 @@
-
 import React from 'react';
-import { X, ShieldCheck } from 'lucide-react';
-import { TanpuraIcon } from './Icons';
+import { X, Music, CheckCircle2 } from 'lucide-react';
 
 interface WelcomeModalProps {
   isOpen: boolean;
@@ -11,70 +9,41 @@ interface WelcomeModalProps {
 const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
+  const points = [
+    "Build notations using the professional Bhatkhande System.",
+    "Use the Toolbar or Shortcuts (Ctrl+K for Kan, Ctrl+M for Meend).",
+    "Important: Set Page Orientation (Portrait/Landscape) before writing notation.",
+    "Tip: Apply Swara styles (Komal/Tivra) before converting to Kan (Grace Note).",
+    "Save your work as .sls files to edit later or export as high-quality PDF."
+  ];
+
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-      <div className="bg-gray-900 border border-white/10 rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden animate-in fade-in zoom-in duration-300">
-        <div className="bg-orange-950/40 p-8 text-white flex justify-between items-center border-b border-white/5 font-tiro">
-          <div className="flex items-center gap-4">
-            <div className="bg-orange-600 p-3 rounded-xl shadow-lg shadow-orange-600/20">
-              <TanpuraIcon size={32} className="text-white" />
-            </div>
-            <div>
-              <h2 className="text-2xl font-black tracking-tight">SwarLekhan</h2>
-              <p className="text-orange-300 text-xs font-bold uppercase tracking-widest">Premium Notation Editor</p>
-            </div>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-300">
+      <div className="bg-zinc-900 border border-zinc-800 rounded-[32px] w-full max-w-xl shadow-2xl overflow-hidden flex flex-col">
+        <div className="p-8 pb-4 text-center">
+          <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-xl shadow-blue-500/20">
+            <Music className="text-white" size={32} />
           </div>
-          <button onClick={onClose} className="hover:bg-white/10 p-2 rounded-full transition">
-            <X size={24} />
+          <h2 className="text-3xl font-bold tracking-tight text-white mb-2">Welcome to SwarLipi Studio</h2>
+          <p className="text-zinc-400 text-sm">Professional Hindustani Classical Music Notation Editor</p>
+        </div>
+
+        <div className="p-8 space-y-4">
+          {points.map((point, i) => (
+            <div key={i} className="flex gap-4 items-start">
+              <CheckCircle2 size={20} className="text-blue-500 shrink-0 mt-0.5" />
+              <p className="text-zinc-300 text-sm leading-relaxed">{point}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="p-8 pt-4">
+          <button 
+            onClick={onClose}
+            className="w-full py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl font-bold transition-all shadow-xl shadow-blue-600/20 active:scale-[0.98]"
+          >
+            Start Creating
           </button>
-        </div>
-        
-        <div className="p-8 space-y-8">
-          <p className="text-gray-300 leading-relaxed text-lg font-tiro">
-            Professional Hindustani Classical notation at your fingertips. Follow the <strong className="text-orange-500">Bhatkhande system</strong> with manuscript-grade digital precision.
-          </p>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="bg-white/5 border border-white/5 p-5 rounded-xl">
-              <h3 className="font-black text-orange-500 text-xs uppercase tracking-widest mb-4">Command Center</h3>
-              <ul className="text-sm space-y-3 text-gray-300">
-                <li className="flex justify-between"><span>Grace Note (Kan)</span> <kbd className="bg-gray-800 px-1.5 rounded text-white text-[10px] border border-white/10">Ctrl+K</kbd></li>
-                <li className="flex justify-between"><span>Slide (Meend)</span> <kbd className="bg-gray-800 px-1.5 rounded text-white text-[10px] border border-white/10">Ctrl+M</kbd></li>
-                <li className="flex justify-between"><span>Group (Chand)</span> <kbd className="bg-gray-800 px-1.5 rounded text-white text-[10px] border border-white/10">Ctrl+G</kbd></li>
-                <li className="flex justify-between"><span>Emphasis</span> <kbd className="bg-gray-800 px-1.5 rounded text-white text-[10px] border border-white/10">Ctrl+B</kbd></li>
-              </ul>
-            </div>
-            <div className="bg-white/5 border border-white/5 p-5 rounded-xl">
-              <h3 className="font-black text-orange-500 text-xs uppercase tracking-widest mb-4">Pro Tips</h3>
-              <ul className="text-sm space-y-3 text-gray-300">
-                <li className="flex gap-2">
-                  <div className="h-4 w-4 rounded-full bg-orange-600 flex-shrink-0 mt-0.5" />
-                  <span><strong>Spacebar</strong> breaks out of active styles.</span>
-                </li>
-                <li className="flex gap-2">
-                  <div className="h-4 w-4 rounded-full bg-orange-600 flex-shrink-0 mt-0.5" />
-                  <span><strong>Backspace</strong> removes styling first.</span>
-                </li>
-                <li className="flex gap-2">
-                  <div className="h-4 w-4 rounded-full bg-orange-600 flex-shrink-0 mt-0.5" />
-                  <span><strong>PDF Export</strong> generates 2K high-res sheets.</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="flex justify-center pt-4">
-            <button 
-              onClick={onClose}
-              className="bg-orange-600 text-white px-10 py-4 rounded-xl font-black text-sm uppercase tracking-[0.2em] hover:bg-orange-700 transition transform hover:scale-105 shadow-2xl shadow-orange-600/20 active:scale-95"
-            >
-              Enter Studio
-            </button>
-          </div>
-        </div>
-        
-        <div className="bg-black/40 p-5 text-center flex items-center justify-center gap-2 text-[10px] font-bold text-gray-500 uppercase tracking-widest border-t border-white/5">
-          <ShieldCheck size={14} className="text-orange-500" /> Secure Local Processing • No Data Leaves Your Browser
         </div>
       </div>
     </div>
